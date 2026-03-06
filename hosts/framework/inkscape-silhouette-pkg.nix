@@ -65,7 +65,13 @@ let
     # Use Python and GI_TYPELIB_PATH from Inkscape (read from /proc, GI_TYPELIB_PATH and NIX_PYTHONPREFIX):
     # GI_TYPELIB_PATH=... /nix/store/2m1m42zgmxh7n49dykhi01736ksg9a6q-python3-3.12.8-env/bin/python3 -c 'import silhouette.read_dump; silhouette.read_dump.show_plotcuts([[[0,0],[10,10]]], buttons=True, extraText="abc"); import matplotlib; print(matplotlib.get_backend())'
     # -> Backend is "gtk3agg" but no warnings.
-    patches = [ ./01-disable-deprecation-warnings.patch ];
+    patches = [
+      ./01-disable-deprecation-warnings.patch
+      ./02-more-blade-diameter.patch
+    ];
+
+    pyproject = true;
+    build-system = [ pkgs.python3Packages.setuptools ];
 
     # prerequisites = ["cssselect", "xmltodict", "lxml", "pyusb", "libusb1", "numpy"]
     propagatedBuildInputs = with pkgs.python3Packages; [
@@ -93,6 +99,7 @@ let
     cp $src/{render_silhouette_regmarks,sendto_silhouette,silhouette_multi}.{py,inx} .
     chmod u+w *
     patch -p1 <${./01-disable-deprecation-warnings.patch}
+    patch -p1 <${./02-more-blade-diameter.patch}
     cp *.py *.inx $out/
   '';
 

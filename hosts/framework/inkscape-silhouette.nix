@@ -35,7 +35,7 @@ in
     ours.install
     ((inkscape-with-extensions.override {
       inkscapeExtensions = with inkscape-extensions; [
-        silhouette
+        #silhouette
         ours.toolbarExtension
         inkcut
       ];
