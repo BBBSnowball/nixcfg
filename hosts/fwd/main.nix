@@ -71,6 +71,15 @@ in
   services.openssh.enable = true;
   services.openssh.settings.PasswordAuthentication = false;
 
+  programs.mosh.enable = true;
+  programs.mosh.openFirewall = false;
+  networking.firewall.interfaces.tailscale0.allowedUDPPortRanges = [ {
+    from = 60000;
+    to = 61000;
+  } ];
+
+  services.tailscale.enable = true;
+
   programs.emacs.defaultEditor = lib.mkForce false;
   programs.vim.enable = true;
   programs.vim.defaultEditor = true;
@@ -81,8 +90,6 @@ in
     #pinentryPackage = pkgs.pinentry.gtk2;
     pinentryPackage = pkgs.pinentry-gnome3;
   };
-
-  services.tailscale.enable = true;
 
   documentation.dev.enable = true;
 
