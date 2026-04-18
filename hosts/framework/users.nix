@@ -29,7 +29,10 @@ in
   users.users.root = rootUser;
 
   users.users.user = guiUser // {
-    extraGroups = [ "dialout" "plugdev" "wheel" "wireshark" "lp" ];
+    extraGroups = [
+      "dialout" "plugdev" "wheel" "wireshark" "lp"
+      "kvm"
+    ];
   };
 
   users.users.user2 = guiUser // {
