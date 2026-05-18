@@ -26,6 +26,7 @@ in
       ./amdgpu.nix
       ./gos.nix
       ./hardware-configuration.nix
+      ./libretranslate.nix
       ./llm.nix
       ./users.nix
     ];
