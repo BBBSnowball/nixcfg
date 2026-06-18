@@ -16,25 +16,6 @@
         "type": "github"
       }
     },
-    "jens-dotfiles": {
-      "flake": false,
-      "locked": {
-        "host": "git.c3pb.de",
-        "lastModified": 1587168120,
-        "narHash": "sha256-LBwPcCv7t4F2yQpwXP5o0pXv5a8LOKb6OLQKTg8eNl4=",
-        "owner": "jens",
-        "repo": "dotfiles",
-        "rev": "cbded47f57fa7c5819709f2a2e97ea29af9b321a",
-        "type": "gitlab"
-      },
-      "original": {
-        "host": "git.c3pb.de",
-        "owner": "jens",
-        "repo": "dotfiles",
-        "rev": "cbded47f57fa7c5819709f2a2e97ea29af9b321a",
-        "type": "gitlab"
-      }
-    },
     "nix-bundle": {
       "inputs": {
         "nixpkgs": [
@@ -58,16 +39,31 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1676895851,
-        "narHash": "sha256-xdhBKw2el790G+88tZYpRWlP9VjQC9OLR5Jx84VPe08=",
+        "lastModified": 1781216227,
+        "narHash": "sha256-9mUW6gNwoN2SWc/l0fW4svPNOulXLl8ijqKyeSOGgJE=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "e19f25b587f15871d26442cfa1abe4418a815d7d",
+        "rev": "a0374025a863d007d98e3297f6aa46cc3141c2f0",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "nixos-22.11",
+        "ref": "nixos-26.05",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-unstable": {
+      "locked": {
+        "lastModified": 1734739002,
+        "narHash": "sha256-jnD5nNeEBGIhAelhZRcBX6wjPm1NwCwl7ydT3UvkWNE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "8f85b83ec497f83ad2d5aeb0acedd7bf34062e44",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -98,19 +94,19 @@
     "routeromen": {
       "inputs": {
         "flake-compat": "flake-compat",
-        "jens-dotfiles": "jens-dotfiles",
         "nix-bundle": "nix-bundle",
         "nixpkgs": [
           "nixpkgs"
         ],
+        "nixpkgs-unstable": "nixpkgs-unstable",
         "private": "private"
       },
       "locked": {
-        "lastModified": 1676233057,
-        "narHash": "sha256-P3xZF1B7oYZCHAxsISrxtedZ7Iwu0bOa2KcSVvNsCkg=",
+        "lastModified": 1781740022,
+        "narHash": "sha256-VPtLGk6DikX+0mtdLmhq19Gup0ZnkQQvVRVikl5BXKI=",
         "owner": "BBBSnowball",
         "repo": "nixcfg",
-        "rev": "3d40ce0bb525048b8a42d411c55edd00168f3ada",
+        "rev": "73d50851a765eb4f0f252824f6e5e824046e8d3e",
         "type": "github"
       },
       "original": {
