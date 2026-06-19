@@ -16,7 +16,7 @@ let
       #LDAP_AUTHORIZATION_FILTER = "(&(objectclass=person)(memberOf=cn=Omas_intern,ou=groups,${basedn})(uid={username},ou=people,${basedn}))";
       # -> uid without basedn because search uses base=LDAP_BASEDN
       LDAP_AUTHORIZATION_FILTER = "(&(objectclass=person)(memberOf=cn=Omas_intern,ou=groups,${basedn})(uid={username}))";
-      AUTH_REALM = "Omas intern";
+      AUTH_REALM = "Omas PB, interner Bereich";
       SESSION_MAX_AGE = toString (2*24*3600);
       #COOKIE_DOMAIN = domain;
       # -> only used for CSRF cookie so can be more specific
