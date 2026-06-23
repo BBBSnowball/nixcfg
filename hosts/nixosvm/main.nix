@@ -46,7 +46,7 @@ in {
       ./containers/omas
       ./containers/rss.nix
       ./containers/php.nix
-      ./containers/weechat.nix
+      #./containers/weechat.nix
       ./services/send-mail.nix
       ../../hotfix-modules/nginx-1.28.3.nix
     ]);
