@@ -48,6 +48,9 @@ in {
 
       # container has its own firewall due to privateNetwork=true
       networking.firewall.allowedTCPPorts = [ ports.flohmarkt.port ];
+
+      # avoid warning because flohmarkt module uses pkgs.system
+      nixpkgs.overlays = [ (final: prev: { inherit (pkgs.stdenv.hostPlatform) system; }) ];
     };
 
     # This doesn't support directories, it seems.
