@@ -17,7 +17,12 @@
 # - Write password into secret file elasticsearch-pw-for-mastodon.
 # - Restart container.
 # - Fill Elasticsearch: `mastodon-tootctl search deploy`
-{ lib, ports, ... }:
+{ lib, pkgs, ports, nixpkgs-elasticsearch, ... }:
+let
+  inherit (pkgs.stdenv.hostPlatform) system;
+  #pkgsOld = nixpkgs-elasticsearch.legacyPackages.${system};
+  pkgsOld = import nixpkgs-elasticsearch { inherit system; config.allowUnfree = true; };
+in
 {
   services.elasticsearch = {
     enable = true;
@@ -28,6 +33,11 @@
       xpack.security.enabled: true
       #discovery.type: single-node  # already set by NixOS module
     '';
+
+    # Elasticsearch is broken with newer nixpkgs. We pin it to the commit (in 25.11) that was working for us.
+    # The version of Elasticsearch is the same but there are other changes that cause a segfault. More info:
+    # https://github.com/NixOS/nixpkgs/issues/526834
+    package = pkgsOld.elasticsearch;
   };
 
   nixpkgs.allowUnfreeByName = [

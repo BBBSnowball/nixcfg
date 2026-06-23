@@ -1,4 +1,4 @@
-{ config, lib, modules, pkgs, privateForHost, secretForHost, mainFlake, ... }:
+{ config, lib, modules, pkgs, privateForHost, secretForHost, mainFlake, nixpkgs-elasticsearch, ... }:
 let
   name = "mastodon";
   inherit (privateForHost.${name}) domain;
@@ -36,9 +36,9 @@ in {
         ./postgresql.nix
         ./send-mail.nix
       ];
-      
+
       _module.args = {
-        inherit ports domain createDatabase;
+        inherit ports domain createDatabase nixpkgs-elasticsearch;
         inherit (privateForHost.${name}) smtpHost reverse_proxy_ip libreTranslateUrl;
       };
 

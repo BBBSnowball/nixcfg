@@ -8,6 +8,7 @@
   inputs.routeromen.inputs.nixpkgs.follows = "nixpkgs";
   inputs.nixpkgs-24-05.url = "github:NixOS/nixpkgs/nixos-24.05";
   inputs.flohmarkt.url = "git+https://codeberg.org/snowball/flohmarkt?ref=refs/tags/0.16.1";
+  inputs.nixpkgs-elasticsearch.url = "github:NixOS/nixpkgs/25f538306313eae3927264466c70d7001dcea1df";
 
   # Magpie needs Python 2.7 and some packages for that are marked broken on newer nixpkgs.
   inputs.nixpkgs-notes.url = "github:NixOS/nixpkgs/da7f4c4842520167f65c20ad75ecdbd14e27ae91";
