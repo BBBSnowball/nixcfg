@@ -32,6 +32,11 @@ in
     extraConf = ''
       xpack.security.enabled: true
       #discovery.type: single-node  # already set by NixOS module
+    '' + lib.optionalString false ''
+      # temporarily set this to false to fix this error:
+      #   org.elasticsearch.ElasticsearchException: not all primary shards of [.geoip_databases] index are active
+      # https://secognition.com/?p=1517
+      #ingest.geoip.downloader.enabled: false
     '';
 
     # Elasticsearch is broken with newer nixpkgs. We pin it to the commit (in 25.11) that was working for us.
