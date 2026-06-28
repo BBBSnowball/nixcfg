@@ -89,6 +89,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-discourse": {
+      "locked": {
+        "lastModified": 1781808408,
+        "narHash": "sha256-0sOb6OIaD/K1zHxBhpmlKvkADfe0n8+l4Jj2e1Q0r3w=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e8210c649915deed7080033cdbabcc19e40bb899",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e8210c649915deed7080033cdbabcc19e40bb899",
+        "type": "github"
+      }
+    },
     "nixpkgs-elasticsearch": {
       "locked": {
         "lastModified": 1779796641,
@@ -210,6 +226,7 @@
         "flohmarkt": "flohmarkt",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-24-05": "nixpkgs-24-05",
+        "nixpkgs-discourse": "nixpkgs-discourse",
         "nixpkgs-elasticsearch": "nixpkgs-elasticsearch",
         "nixpkgs-notes": "nixpkgs-notes",
         "nixpkgs-rss": "nixpkgs-rss",
