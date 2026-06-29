@@ -29,7 +29,7 @@ in {
         mainFlake.nixosModules.allowUnfree
         mainFlake.nixosModules.sendmail
         modules.container-common
-        #./bwrap-ffmpeg.nix  # won't work as-is because service has SystemCallFilter with @mount
+        ./bwrap-ffmpeg
         ./elasticsearch.nix
         #./libretranslate.nix  # local one isn't fast enough and Mastodon has a fixed timeout
         ./mastodon.nix
