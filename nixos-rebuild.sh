@@ -104,7 +104,10 @@ case "$action" in
     action=build
     ;;
   repl)
-    exec nix repl --extra-experimental-features 'flakes repl-flake' ${overrideInput[@]} $flake
+    #NOTE repl-flake is no longer needed or supported
+    # see https://github.com/NixOS/nix/issues/10103
+    set -x
+    exec nix repl --extra-experimental-features 'flakes' -L ${overrideInput[@]} $flake
     ;;
   disko-script)
     nix --experimental-features 'nix-command flakes' --log-format bar-with-logs \
