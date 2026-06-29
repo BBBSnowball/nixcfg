@@ -6,7 +6,7 @@ import os
 import socket
 import sys
 
-SOCKET = os.environ.get("SOCKET", "/run/ffmpeg-sandbox.sock")
+SOCKET = os.environ.get("FFMPEG_SANDBOX_SOCKET", "/run/ffmpeg-sandbox.sock")
 FD_BASE = 100
 
 logsocket = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
