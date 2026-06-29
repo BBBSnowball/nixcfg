@@ -1,4 +1,4 @@
-{ config, lib, modules, pkgs, privateForHost, secretForHost, mainFlake, ... }:
+{ config, lib, modules, pkgs, privateForHost, secretForHost, mainFlake, nixpkgs-discourse, ... }:
 let
   inherit (privateForHost.sonline0) trueDomain;
   inherit (privateForHost.omas) domain;
@@ -38,9 +38,10 @@ in {
         ./send-mail.nix
         ./wordpress.nix
       ];
-      
+
       _module.args = {
         inherit ports domain;
+        inherit nixpkgs-discourse;
         inherit (privateForHost.omas) smtpHost reverse_proxy_ip;
       };
 

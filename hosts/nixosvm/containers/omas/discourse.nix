@@ -1,4 +1,4 @@
-{ lib, pkgs, config, domain, smtpHost, ports, ... }:
+{ lib, pkgs, config, domain, smtpHost, ports, nixpkgs-discourse, ... }:
 let
   hostName = "discuss.${domain}";
   port = ports.omas-discourse.port;
@@ -24,6 +24,13 @@ in
     enable = true;
     nginx.enable = true;
     enableACME = false;
+
+    # workaround for NodeJS issue: use old Discourse, for now
+    package = let
+      inherit (pkgs.stdenv.hostPlatform) system;
+      old = nixpkgs-discourse.legacyPackages.${system}.discourse;
+      new = pkgs.discourse;
+    in if old.version == new.version then old else new;
 
     hostname = hostName;
 
