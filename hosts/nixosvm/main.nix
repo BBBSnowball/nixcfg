@@ -38,7 +38,7 @@ in {
       ./containers/git.nix
       ./containers/hedgedoc.nix
       #./containers/janina-wordpress.nix
-      ./containers/janina-komm-wordpress.nix
+      #./containers/janina-komm-wordpress.nix  #FIXME enable again, https://nixpk.gs/pr-tracker.html?pr=543217
       #./containers/janina-lead-wordpress.nix
       ./containers/mastodon
       ./containers/mate.nix
