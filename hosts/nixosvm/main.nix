@@ -37,9 +37,9 @@ in {
       #./containers/flohmarkt
       ./containers/git.nix
       ./containers/hedgedoc.nix
-      ./containers/janina-wordpress.nix
+      #./containers/janina-wordpress.nix
       ./containers/janina-komm-wordpress.nix
-      ./containers/janina-lead-wordpress.nix
+      #./containers/janina-lead-wordpress.nix
       ./containers/mastodon
       ./containers/mate.nix
       ./containers/notes.nix
