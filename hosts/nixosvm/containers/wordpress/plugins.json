@@ -1,38 +1,38 @@
 {
   "backwpup": {
-    "path": "backwpup/tags/5.7.2",
-    "rev": "3564460",
-    "sha256": "0z82szi7yknx5w67xpxk97p2in5xdhbdfab4wl9d4wnq5g2zamd6",
-    "version": "5.7.2"
+    "path": "backwpup/tags/5.7.5",
+    "rev": "3616528",
+    "sha256": "0ajrvmni3b9ch03i9pr7wmw8r0535isx8n8q0nrnzp66930i1q4m",
+    "version": "5.7.5"
   },
   "elementor": {
-    "path": "elementor/tags/4.1.3",
-    "rev": "3567471",
-    "sha256": "1v2rs3j2c2hvlbjfrn7xnhaknk0z5plvl4w7ychqr78ja1wlyqal",
-    "version": "4.1.3"
+    "path": "elementor/tags/4.2.0",
+    "rev": "3614964",
+    "sha256": "1kl9wqivp9v81ss7br6qc5arxyjzhph4a3l9b69wmlwlgw4jjfli",
+    "version": "4.2.0"
   },
   "password-protected": {
-    "path": "password-protected/tags/2.8.1",
-    "rev": "3560222",
-    "sha256": "0ypm1sx2sacicp7yrz927nkcl4645vj4d2fjzas74yapfsfh9a6n",
-    "version": "2.8.1"
+    "path": "password-protected/tags/2.8.3",
+    "rev": "3608733",
+    "sha256": "0n6gvqhmcx4cm5qfby25nh60wvnndksixz0kpb82mzgmhqwrc2ks",
+    "version": "2.8.3"
   },
   "real-cookie-banner": {
-    "path": "real-cookie-banner/tags/5.2.25",
-    "rev": "3550559",
-    "sha256": "0wf06a8236c8f59gkf42c2dw710w43jsw1k5ii276vmla18znb40",
-    "version": "5.2.25"
+    "path": "real-cookie-banner/tags/5.2.28",
+    "rev": "3593421",
+    "sha256": "0ls7jgmz3fry0yp2j9r0vwqpdixrkfiz1ysvbx56398s9haz7l1n",
+    "version": "5.2.28"
   },
   "the-events-calendar": {
-    "path": "the-events-calendar/tags/6.16.4",
-    "rev": "3573570",
-    "sha256": "1vsiq8ij39qpyxwvcigq0i21cnq0i8rml6jhda3lh6715vr9h0qd",
-    "version": "6.16.4"
+    "path": "the-events-calendar/tags/6.17.0",
+    "rev": "3600673",
+    "sha256": "1gv93hvs0kn501m3cbs9r2p4l36zckl9ys2xwy519iywwwwb9h8a",
+    "version": "6.17.0"
   },
   "ultimate-addons-for-gutenberg": {
-    "path": "ultimate-addons-for-gutenberg/tags/2.19.28",
-    "rev": "3550256",
-    "sha256": "17ss3csybs4js1pz7wvhy6xdvmv9z478g7n2406hh5h7zm1w492l",
-    "version": "2.19.28"
+    "path": "ultimate-addons-for-gutenberg/tags/2.20.0",
+    "rev": "3607227",
+    "sha256": "05hsrxmn7b1gxgwjvb4agsxd4002bgh3kzcsc39aj092yscdyvhq",
+    "version": "2.20.0"
   }
 }

@@ -1,27 +1,27 @@
 {
   "ashe": {
-    "path": "ashe/2.271",
-    "rev": "333558",
-    "sha256": "07sdbs1659yi77i7zfriq9dac9hzahpnsscygkky5adq14xmfxsp",
-    "version": "2.271"
+    "path": "ashe/2.272",
+    "rev": "340182",
+    "sha256": "1805316knxizclgyrc84s3fgxmlq73n7bz2y7ripbj34a6vlmgdh",
+    "version": "2.272"
   },
   "astra": {
-    "path": "astra/4.13.4",
-    "rev": "331631",
-    "sha256": "0nm9aarxq0b5csyb9fr5jwwzcg13s4jsnkdc6s3z3qs6aqdvfzh4",
-    "version": "4.13.4"
+    "path": "astra/4.13.6",
+    "rev": "337218",
+    "sha256": "0nc7da9dzk1l047rwdgz1265nh90zi03jrah369lw9lh2qywimn7",
+    "version": "4.13.6"
   },
   "neve": {
-    "path": "neve/4.2.5",
-    "rev": "333920",
-    "sha256": "0g4xyf2fn19c9zff5drhcmcgpl79jibypihmdnmr68vy8xddmisn",
-    "version": "4.2.5"
+    "path": "neve/4.2.8",
+    "rev": "337903",
+    "sha256": "0ff6vbzcnjjgnav43a7a0xvq60rz0ca0x3rc2xifrrpmwiiycas4",
+    "version": "4.2.8"
   },
   "oceanwp": {
-    "path": "oceanwp/4.1.6",
-    "rev": "329356",
-    "sha256": "1nr6fsp95s1sax6lfl2cj4n8mpcc5cz5mmza30qi6rrhqh7vf6sc",
-    "version": "4.1.6"
+    "path": "oceanwp/4.2.1",
+    "rev": "336260",
+    "sha256": "1cs4790fb3jhmzb2zld9lib95ml7r24jiwymypcajbc7qbm3gij6",
+    "version": "4.2.1"
   },
   "twentyseventeen": {
     "path": "twentyseventeen/4.1",
