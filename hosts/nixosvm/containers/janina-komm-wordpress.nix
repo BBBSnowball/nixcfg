@@ -38,6 +38,33 @@ in {
         extraConfig = ''
           if (strpos($_SERVER['HTTP_X_FORWARDED_PROTO'], 'https') !== false)
             $_SERVER['HTTPS']='on';
+
+          # avoid warning because Wordpress cannot update itself (obviously)
+          define('WPMU_PLUGIN_DIR', '${pkgs.writeTextFile {
+            name = "wordpress-must-use";
+            destination = "/disable-site-status-tests.php";
+            # see https://plugins.trac.wordpress.org/browser/disable-wordpress-updates/trunk/disable-updates.php
+            # and https://developer.wordpress.org/reference/hooks/site_status_tests/#comment-3216
+            # and https://stackoverflow.com/questions/21449197/wordpress-configuration-via-add-filter/35202129#35202129
+            # and /nix/store/j49216mc1i89.../share/wordpress/wp-admin/includes/class-wp-site-health.php
+            text = ''
+              <?php
+              function remove_background_updates_test($tests) {
+                unset( $tests['async']['background_updates'] );
+                unset( $tests['direct']['plugin_theme_auto_updates'] );
+                unset( $tests['direct']['update_temp_backup_writable'] );
+                return $tests;
+              }
+              add_filter( 'site_status_tests', 'remove_background_updates_test' );
+              ?>
+            '';
+          }}');
+
+          # Astra theme tries to access filesystem "for managing local doc files" and this page will fail
+          # with an internal error when it tries to do so with FTP: /wp-admin/admin.php?page=astra
+          define('FS_METHOD', 'direct');
+          # Let's tell Wordpress that it cannot write to the filesystem because Nix store is readonly anyway.
+          define( 'DISALLOW_FILE_MODS', true );
         '';
         themes = {
           inherit (pkgs.myWordpressThemes)
