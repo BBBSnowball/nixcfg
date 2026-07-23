@@ -46,6 +46,10 @@ in {
             wpforms-lite
             #wp-mail-smtp
             wp-change-email-sender;
+      inherit (pkgs.myWordpressPlugins)
+            #ultimate-addons-for-gutenberg
+            elementor
+            ;
         };
         virtualHost = {
           adminAddr = "postmaster@${mainUrl}";
