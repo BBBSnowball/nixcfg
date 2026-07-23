@@ -6,12 +6,15 @@ let
   inherit (privateForHost.janina) url3 url4 smtpHost;
   urls = [ url3 url4 ];
   mainUrl = lib.elemAt urls 0;
+  domain = mainUrl;
 in {
   containers.${containerName} = {
     autoStart = true;
     config = { config, pkgs, ... }: let
+      #path = config.services.httpd.virtualHosts.${name}.documentRoot;
+      path = config.services.nginx.virtualHosts.${name}.root;
       wp-cmd = pkgs.writeShellScriptBin "wp-${name}" ''
-        exec sudo -u wordpress -- ${pkgs.wp-cli}/bin/wp --path=${config.services.httpd.virtualHosts.${name}.documentRoot} "$@"
+        exec sudo -u wordpress -- ${pkgs.wp-cli}/bin/wp --path=${path} "$@"
       '';
     in {
       imports = [
@@ -23,6 +26,8 @@ in {
       environment.systemPackages = with pkgs; [
         wp-cmd unzip
       ];
+
+      services.wordpress.webserver = "nginx";
 
       services.wordpress.sites.${name} = {
         database = {
@@ -46,7 +51,7 @@ in {
             wpforms-lite
             #wp-mail-smtp
             wp-change-email-sender;
-      inherit (pkgs.myWordpressPlugins)
+          inherit (pkgs.myWordpressPlugins)
             #ultimate-addons-for-gutenberg
             elementor
             ;
@@ -73,12 +78,45 @@ in {
         sender = "noreply@${mainUrl}";
         passwordFile = "/run/credentials/system/smtp-password";
       };
+
+      systemd.services.nginx.serviceConfig.LoadCredential = [
+        "wordpress-passwd:/run/credentials/system/wordpress-passwd"
+      ];
+
+      services.nginx.virtualHosts."${name}" = let
+        phpConfig = config.services.nginx.virtualHosts."${name}".locations."~ \\.php$".extraConfig;
+        #phpConfig = "";  #FIXME
+
+        protectLocation = {
+          basicAuthFile = "/run/credentials/nginx.service/wordpress-passwd";
+        };
+      in {
+        listen = [ {
+          addr = "0.0.0.0";
+          port = ports."${name}-wordpress".port;
+        } ];
+
+        serverAliases = urls;
+
+        locations."/admin".extraConfig = ''rewrite ^/(.*)$ http://${domain}/wp-admin/ redirect;'';
+        locations."/admin/".extraConfig = ''rewrite ^/(.*)$ http://${domain}/wp-admin/ redirect;'';
+        locations."/wp-admin/" = { extraConfig = "add_header X-Debug 2;"; } // protectLocation;
+        locations."= /wp-login.php" = { extraConfig = phpConfig + "add_header X-Debug 3;"; } // protectLocation;
+        # We need higher priority than the *.php regex.
+        locations."~ ^/wp-admin/.*\\.php$" = {
+          priority = 490;
+          extraConfig = phpConfig + "add_header X-Debug 4;";
+        } // protectLocation;
+      };
     };
 
     bindMounts."/run/credentials/system".hostPath = "/run/credentials/container@${containerName}.service";
   };
 
-  systemd.services."container@${containerName}".serviceConfig.LoadCredential = [ "smtp-password:${secretForHost}/smtp-password.txt" ];
+  systemd.services."container@${containerName}".serviceConfig.LoadCredential = [
+    "smtp-password:${secretForHost}/smtp-password.txt"
+    "wordpress-passwd:${secretForHost}/janina-wordpress-passwd"
+  ];
 
   networking.firewall.allowedPorts."${name}-wordpress" = 8087;
 }
