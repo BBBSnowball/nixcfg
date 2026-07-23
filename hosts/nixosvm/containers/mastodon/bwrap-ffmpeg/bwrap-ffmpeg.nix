@@ -56,7 +56,9 @@ in
     #environment.USE_BWRAP = "1";
 
     serviceConfig = {
-      ExecStart = ./server.py;
+      #NOTE ${./server.py} not ./server.py because we don't want to refer to the full flake.
+      #     This would restart the the container whenever anything in the flake is changed.
+      ExecStart = "${./server.py}";
 
       StandardInput = "socket";
       StandardError = "journal";
