@@ -29,6 +29,27 @@ def send_fds(sock, fds, filenames, message):
     log(f"sending: {repr(fds)}, {repr(filenames)}, {repr(payload)}")
     sock.sendmsg([payload], anc)
 
+# from app/models/media_attachment.rb:
+#IMAGE_FILE_EXTENSIONS = %w(.jpg .jpeg .png .gif .webp .heic .heif .avif).freeze
+#VIDEO_FILE_EXTENSIONS = %w(.webm .mp4 .m4v .mov).freeze
+#AUDIO_FILE_EXTENSIONS = %w(.ogg .oga .mp3 .wav .flac .opus .aac .m4a .3gp .wma).freeze
+# -> not all of them are needed, probably only the ones in IMAGE_STYLES/.. or in a `format: ...` line
+#
+# Test extension with: ffmpeg -loglevel verbose -f lavfi -i color=red:s=16x16 -frames:v 1 test.png
+# Look for "Stream #0:0: Video: png, ..."
+OUTPUT_FORMATS = {
+    "jpg":  ("-f", "image2", "-c:v", "mjpeg"),
+    "jpeg": ("-f", "image2", "-c:v", "mjpeg"),
+    "png":  ("-f", "image2", "-c:v", "png"),
+    "gif":  ("-f", "image2", "-c:v", "gif"),
+    "webp": ("-f", "image2", "-c:v", "webp"),
+    "avif": ("-f", "avif", "-c:v", "av1"),
+    #"heic": ...,
+    #"heif": ...,
+    "mp4":  ("-f", "mp4"),
+    "webm": ("-f", "vp9"),
+    "mp3":  ("-f", "mp3"),
+}
 
 argv = []
 fds = []
@@ -37,6 +58,9 @@ fds.extend([0, 1, 2])
 filenames = ["in*", "out*", "err*"]
 
 prev = ""
+format = None
+image_format = None
+supported = True
 for arg in sys.argv[1:]:
     if prev == "-i":
         fd = os.open(arg, os.O_RDONLY)
@@ -48,22 +72,64 @@ for arg in sys.argv[1:]:
         argv.insert(-1, f"{remote_fd}")
         arg = "fd:"
 
-    elif prev == "-y":
+    # "-y" says overwrite the output file. The output file is not an argument for that option.
+    # Mastodon will add the output file after it, so we use it anyway.
+    elif prev == "-y" and arg[0] != "-":
         flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
         fd = os.open(arg, flags, 0o666)
         remote_fd = FD_BASE + len(fds)
         fds.append(fd)
         filenames.append(arg)
         #arg = f"/dev/fd/{remote_fd}"
-        argv.insert(-1, "-fd")
-        argv.insert(-1, f"{remote_fd}")
-        arg = "fd:"
+
+
+        ext = os.path.splitext(arg)[1].lstrip(".")
+        if ext in OUTPUT_FORMATS:
+            if format == "image2" and OUTPUT_FORMATS[ext][1] == "image2":
+                argv[-1:-1] = OUTPUT_FORMATS[ext][2:]
+            else:
+                argv[-1:-1] = OUTPUT_FORMATS[ext]
+        elif format is not None and format != "image2":
+            pass
+        elif format == "image2" and image_format is not None:
+            pass
+        #elif format is None and ext in VIDEO_FORMATS:
+        #    argv.append("-f")
+        #    argv.append(VIDEO_FORMATS[ext])
+        #elif format == "image2" and ext in IMAGE_FORMATS:
+        #    argv.append("-c:v")
+        #    argv.append(IMAGE_FORMATS[ext])
+        else:
+            supported = False
+
+        if False:
+            # This used to work but goes to stdout now - for whatever reason.
+            argv.insert(-1, "-fd")
+            argv.insert(-1, f"{remote_fd}")
+            arg = "fd:"
+        else:
+            arg = f"pipe:{remote_fd}"
 
     elif prev == "-loglevel" and arg == "fatal":
         arg = "error"
 
+    elif prev == "-f":
+        format = arg
+
     argv.append(arg)
     prev = arg
+
+#print("DEBUG: %r, %r, %r" % (supported, argv, sys.argv))
+#sys.exit(1)
+
+if not supported:
+    log("DEBUG: ffmpeg call not supported: " + repr(sys.argv))
+    if False:
+      sys.exit(1)
+    else:
+        log("ffmpeg: falling back to direct call (insecure)")
+        os.execvp(os.path.basename(sys.argv[0]) + "-unwrapped", sys.argv[1:])
+        sys.exit(1)  # we should never get here
 
 msg = {
     "argv": argv,
@@ -80,5 +146,12 @@ for fd in fds:
 
 data = sock.recv(65536)
 log(f"received: {repr(data)}")
+code = int(data)
+
+if code != 0 and True:
+    log("ffmpeg: falling back to direct call (insecure) because remote call has returned " + repr(code) + ", " + repr(sys.argv))
+    os.execvp(os.path.basename(sys.argv[0]) + "-unwrapped", sys.argv[1:])
+    sys.exit(1)  # we should never get here
+
 sys.exit(int(data))
 
