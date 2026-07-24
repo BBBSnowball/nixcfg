@@ -5,6 +5,9 @@ import json
 import os
 import socket
 import sys
+import subprocess
+from pathlib import Path
+import shutil
 
 SOCKET = os.environ.get("FFMPEG_SANDBOX_SOCKET", "/run/ffmpeg-sandbox.sock")
 FD_BASE = 100
@@ -26,7 +29,7 @@ def send_fds(sock, fds, filenames, message):
             array.array("i", fds),
         )]
 
-    log(f"sending: {repr(fds)}, {repr(filenames)}, {repr(payload)}")
+    log(f"ffmpeg: sending: {repr(fds)}, {repr(filenames)}, {repr(payload)}")
     sock.sendmsg([payload], anc)
 
 # from app/models/media_attachment.rb:
@@ -61,8 +64,11 @@ prev = ""
 format = None
 image_format = None
 supported = True
+input_files = []
+output_files = []
 for arg in sys.argv[1:]:
     if prev == "-i":
+        input_files.append(arg)
         fd = os.open(arg, os.O_RDONLY)
         remote_fd = FD_BASE + len(fds)
         fds.append(fd)
@@ -75,6 +81,7 @@ for arg in sys.argv[1:]:
     # "-y" says overwrite the output file. The output file is not an argument for that option.
     # Mastodon will add the output file after it, so we use it anyway.
     elif prev == "-y" and arg[0] != "-":
+        output_files.append(arg)
         flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
         fd = os.open(arg, flags, 0o666)
         remote_fd = FD_BASE + len(fds)
@@ -102,7 +109,7 @@ for arg in sys.argv[1:]:
         else:
             supported = False
 
-        if False:
+        if True:
             # This used to work but goes to stdout now - for whatever reason.
             argv.insert(-1, "-fd")
             argv.insert(-1, f"{remote_fd}")
@@ -111,7 +118,8 @@ for arg in sys.argv[1:]:
             arg = f"pipe:{remote_fd}"
 
     elif prev == "-loglevel" and arg == "fatal":
-        arg = "error"
+        #arg = "error"  # very verbose for some h264 files with errors
+        pass
 
     elif prev == "-f":
         format = arg
@@ -145,13 +153,37 @@ for fd in fds:
         os.close(fd)
 
 data = sock.recv(65536)
-log(f"received: {repr(data)}")
+log(f"ffmpeg: received: {repr(data)}")
 code = int(data)
 
+for path in output_files:
+    log(f"{path}: stat...")
+    p = Path(path)
+    if p.exists():
+        try:
+            s = p.stat()
+            log(f"{path}: {s.st_size} bytes")
+        except OSError as e:
+            log(f"{path}: {e}")
+    else:
+        log(f"{path}: does not exist")
+
 if code != 0 and True:
+    old_umask = os.umask(0o177)
+    for path in input_files:
+        log(f"{path}: make a copy")
+        shutil.copyfile(path, path + ".bak")
+
+if code != 0 and False:
     log("ffmpeg: falling back to direct call (insecure) because remote call has returned " + repr(code) + ", " + repr(sys.argv))
     os.execvp(os.path.basename(sys.argv[0]) + "-unwrapped", sys.argv[1:])
     sys.exit(1)  # we should never get here
+elif code != 0 and True:
+    log("ffmpeg: falling back to direct call (insecure) because remote call has returned " + repr(code) + ", " + repr(sys.argv))
+    p = subprocess.run([os.path.basename(sys.argv[0]) + "-unwrapped"] + sys.argv[1:])
+    log("ffmpeg: direct call has returned " + repr(p.returncode) + " (remote call had returned " + repr(code) + ")")
+    code = p.returncode
 
-sys.exit(int(data))
+log(f"ffmpeg: returning {code}")
+sys.exit(code)
 
