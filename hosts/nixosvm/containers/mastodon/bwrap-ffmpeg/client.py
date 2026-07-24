@@ -76,8 +76,12 @@ def main():
             fds.append(fd)
             filenames.append(arg)
             #arg = f"/dev/fd/{remote_fd}"
-            argv.insert(-1, "-fd")
-            argv.insert(-1, f"{remote_fd}")
+            # I found `-fd n fd:`. muxers.texi in ffmpeg sources says `fd: -fd @var{file_descriptor}`.
+            # It only works with `-protocol_opts`.
+            #argv.insert(-1, "-fd")
+            #argv.insert(-1, f"{remote_fd}")
+            argv.insert(-1, "-protocol_opts")
+            argv.insert(-1, f"fd={remote_fd}")
             arg = "fd:"
 
         # "-y" says overwrite the output file. The output file is not an argument for that option.
@@ -112,9 +116,10 @@ def main():
                 supported = False
 
             if True:
-                # This used to work but goes to stdout now - for whatever reason.
-                argv.insert(-1, "-fd")
-                argv.insert(-1, f"{remote_fd}")
+                #argv.insert(-1, "-fd")
+                #argv.insert(-1, f"{remote_fd}")
+                argv.insert(-1, "-protocol_opts")
+                argv.insert(-1, f"fd={remote_fd}")
                 arg = "fd:"
             else:
                 arg = f"pipe:{remote_fd}"
