@@ -134,6 +134,12 @@ in {
           priority = 490;
           extraConfig = phpConfig + "add_header X-Debug 4;";
         } // protectLocation;
+
+        # admin-ajax.php is used for contact form, so must be accessible without login.
+        locations."~ ^/wp-admin/admin-ajax\\.php$" = {
+          priority = 480;
+          extraConfig = phpConfig + "add_header X-Debug 5;";
+        };
       };
     };
 
