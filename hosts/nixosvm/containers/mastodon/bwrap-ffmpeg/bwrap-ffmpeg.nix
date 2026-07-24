@@ -20,7 +20,7 @@ in
   nixpkgs.overlays = [ (final: prev: rec {
     ffmpeg-headless-wrap = wrap final prev.ffmpeg-headless;
     ffmpeg-headless-real = prev.ffmpeg-headless;
-    ffmpeg-headless = ffmpeg-headless-wrap;
+    #ffmpeg-headless = ffmpeg-headless-wrap;
   }) ];
 
   environment.etc.debug-ffmpeg.source = pkgs.ffmpeg-headless-wrap;
