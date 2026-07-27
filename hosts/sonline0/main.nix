@@ -130,10 +130,10 @@ in {
   # Let's not trust our neighbors to do name resolution for us.
   # Check with: systemd-resolve --status
   services.resolved = {
-    llmnr = "false";
-    extraConfig = ''
-      MulticastDNS=false
-    '';
+    settings.Resolve = {
+      LLMNR = false;
+      MulticastDNS = false;
+    };
   };
 
   virtualisation.kvm.autoStart = [ "mailinabox" "nixos" "c3pb" ];
