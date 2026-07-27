@@ -4,7 +4,7 @@
 #       ssh the-server kexec --load --initrd=initrd --reuse-cmdline bzImage
 #       ssh the-server kexec --force --exec
 {
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-22.11";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
   inputs.routeromen.url = "github:BBBSnowball/nixcfg";
   inputs.routeromen.inputs.nixpkgs.follows = "nixpkgs";
 

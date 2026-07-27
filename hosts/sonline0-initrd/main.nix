@@ -74,18 +74,20 @@ in
         #SetEnv LD_LIBRARY_PATH=''${extraUtils}/lib  # would cause infinite recursion
       '');
     };
-    extraUtilsCommands = ''
-      for x in ${toString (builtins.map lib.getExe extraBin)} ; do
-        copy_bin_and_libs $x
-      done
-    '';
+    #extraUtilsCommands = ''
+    #  for x in ${toString (builtins.map lib.getExe extraBin)} ; do
+    #    copy_bin_and_libs $x
+    #  done
+    #'';
+    systemd.initrdBin = extraBin;
   
     availableKernelModules = [
       "sd_mod" "igb" "dm-snapshot"
       "ipmi_devintf" "ipmi_si" "ipmi_ssif"
       "btrfs"
       "dm_mod" "dm_crypt" "cryptd" "input_leds"  # luks
-      "aesni_intel" "crc32c_intel" # high-speed crypto
+      #"aesni_intel" "crc32c_intel" # high-speed crypto
+      "aesni_intel" # high-speed crypto
       "usb_storage" "isofs"  # supermicro virtual drive
     ] ++ (if !testInQemu then [] else [
       # for testing in qemu
