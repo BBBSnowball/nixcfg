@@ -108,7 +108,8 @@ in {
   # workaround for kernel bug that breaks some tests
   # https://github.com/tailscale/tailscale/issues/16966#issuecomment-3239543750
   # -> Only required while a broken kernel is booted on the build machine.
-  nixpkgs.overlays = lib.mkIf true [ (_: prev: {
+  # -> Seems to break hash for fixed-output derivation tailscale-1.98.9-go-modules.drv.
+  nixpkgs.overlays = lib.mkIf false [ (_: prev: {
     tailscale = prev.tailscale.overrideAttrs (old: {
       checkFlags =
         builtins.map (
