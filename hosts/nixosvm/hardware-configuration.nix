@@ -32,6 +32,11 @@
       fsType = "ext4";
     };
 
+  fileSystems."/var/lib/nixos-containers/mastodon/var/cache/dedicated" =
+    { device = "/dev/disk/by-uuid/eb4cd715-070a-46e7-a06b-635bb60f1daf";
+      fsType = "ext4";
+    };
+
   swapDevices =
     [ { device = "/dev/disk/by-uuid/b9319cb7-8297-43ef-845b-d3f04f6b0ed1"; }
     ];

@@ -12,9 +12,10 @@ let
     elasticsearch = x 8201;
     elasticsearch-internal = x 8202;
     libretranslate = x 8206;
+    mastodon-media = x 8207;
   };
   portsForFirewall = {
-    inherit (ports) mastodon;
+    inherit (ports) mastodon mastodon-media;
   };
 
   #NOTE Set to false after first deployment
@@ -33,6 +34,7 @@ in {
         ./elasticsearch.nix
         #./libretranslate.nix  # local one isn't fast enough and Mastodon has a fixed timeout
         ./mastodon.nix
+        ./mastodon-s3-storage.nix
         ./nginx-logging.nix
         ./postgresql.nix
         ./send-mail.nix

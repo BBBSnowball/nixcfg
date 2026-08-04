@@ -52,8 +52,6 @@
       mediaAutoRemove.startAt = "1:00";  # daily but with an offset
       mediaAutoRemove.olderThanDays = 10;  # let's use a bit less than the default of 20 days
 
-      extraEnvFiles = [];
-
       elasticsearch.prefix = domain;
       elasticsearch.host = "localhost";  # must be set for ES_PORT to be set
       elasticsearch.user = "mastodon";
