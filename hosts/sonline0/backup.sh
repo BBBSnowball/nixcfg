@@ -25,6 +25,7 @@ backupArgs=(
 	--exclude "/var/vms/*.bak*" \
 	--exclude /var/vms/nixos-nix.img \
 	--exclude /var/vms/nixos-swap.img \
+	--exclude /var/vms/nixos-mastodon-cache.img \
 	--exclude /var/vms/c3pb-nix.img \
 )
 
