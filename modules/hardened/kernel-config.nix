@@ -45,7 +45,7 @@ assert (lib.versionAtLeast version "4.9");
   RESET_ATTACK_MITIGATION = yes;
 
   # restricts loading of line disciplines via TIOCSETD ioctl to CAP_SYS_MODULE
-  CONFIG_LDISC_AUTOLOAD = option no;
+  #CONFIG_LDISC_AUTOLOAD = option no;
 
   # Wipe higher-level memory allocations on free() with page_poison=1
   PAGE_POISONING_NO_SANITY = whenOlder "5.11" yes;
@@ -68,9 +68,9 @@ assert (lib.versionAtLeast version "4.9");
 
   GCC_PLUGINS = yes; # Enable gcc plugin options
 
-  GCC_PLUGIN_STACKLEAK = whenAtLeast "4.20" yes; # A port of the PaX stackleak plugin
-  GCC_PLUGIN_RANDSTRUCT = whenOlder "5.19" yes; # A port of the PaX randstruct plugin
-  GCC_PLUGIN_RANDSTRUCT_PERFORMANCE = whenOlder "5.19" yes;
+  #GCC_PLUGIN_STACKLEAK = whenAtLeast "4.20" yes; # A port of the PaX stackleak plugin
+  #GCC_PLUGIN_RANDSTRUCT = whenOlder "5.19" yes; # A port of the PaX randstruct plugin
+  #GCC_PLUGIN_RANDSTRUCT_PERFORMANCE = whenOlder "5.19" yes;
 
   # Runtime undefined behaviour checks
   # https://www.kernel.org/doc/html/latest/dev-tools/ubsan.html
@@ -80,7 +80,7 @@ assert (lib.versionAtLeast version "4.9");
   UBSAN_BOUNDS = whenAtLeast "5.7" yes;
   UBSAN_SANITIZE_ALL = whenOlder "6.9" yes;
   UBSAN_LOCAL_BOUNDS = option yes; # clang only
-  CFI_CLANG = option yes; # clang only Control Flow Integrity since 6.1
+  #CFI_CLANG = option yes; # clang only Control Flow Integrity since 6.1
 
   # Disable various dangerous settings
   ACPI_CUSTOM_METHOD = whenOlder "6.9" no; # Allows writing directly to physical memory
