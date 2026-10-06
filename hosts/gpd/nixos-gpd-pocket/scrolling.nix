@@ -47,7 +47,7 @@
         installPhase = ''
           ln -s ${super2.gnome-shell.devdoc} $devdoc
           mkdir $out
-          ${pkgs.xorg.lndir}/bin/lndir -silent ${super2.gnome-shell} $out
+          ${pkgs.lndir}/bin/lndir -silent ${super2.gnome-shell} $out
           rm $out/bin/gnome-shell
           #makeWrapper $out/bin/gnome-shell ${super2.gnome-shell}/bin/gnome-shell --prefix LD_PRELOAD : "${self.wl-scroll-emulation}/lib/wl-scroll-emulation.so"
           #  -> makeWrapper refuses to process it because it is a script

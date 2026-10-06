@@ -78,7 +78,7 @@ let
     dontConfigure = true;
     paths = usedPerlPackages;
     passAsFile = [ "paths" ];
-    buildInputs = [ pkgs.xorg.lndir ];
+    buildInputs = [ pkgs.lndir ];
     installPhase = ''
       addIt() {
         if [ -f $1/nix-support/propagated-build-inputs ] ; then
@@ -123,7 +123,7 @@ in
       "network.target"
       #"auditd.service"
     ];
-    path = usedPackages ++ [ pkgs.xorg.lndir ];
+    path = usedPackages ++ [ pkgs.lndir ];
     environment.PERL5LIB="${fhemPkg}:${fhemPkg}/FHEM:$PERL5LIB:${perlDependencies}/lib/perl5/site_perl";
     environment.FHEM_MODPATH = fhemPkg;
     environment.FHEM_DATADIR = "/var/fhem/data";
