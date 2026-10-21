@@ -53,6 +53,7 @@ in
     "mfc9142cdnlpr"
     "helvetica-neue-lt-std"
     "google-chrome"
+    "bambu-studio"
   ];
 
   # Avoid seed being stored in word accessible location. These are the bootctl warnings for this:
@@ -156,7 +157,7 @@ in
     gqrx  # gnuradio
     graph-easy  # dot graph to ascii graphic, e.g.: graph-easy /etc/tinc/$name/status/graph.dot
     #rpi-imager  # broken
-    bambu-studio
+    #bambu-studio
     sshfs
     google-chrome
     orca-slicer
