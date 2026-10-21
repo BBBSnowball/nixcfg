@@ -14,7 +14,9 @@ in
   programs.sway.wrapperFeatures.gtk = true;
   programs.sway.extraPackages = (with pkgs; [
     alacritty kitty foot dmenu kupfer
-    i3status i3status-rust termite rofi light
+    i3status i3status-rust rofi
+    #termite light
+    brightnessctl
     swaylock
     wdisplays
     brightnessctl  # uses logind so doesn't need root

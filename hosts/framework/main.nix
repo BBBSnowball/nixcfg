@@ -11,7 +11,7 @@ in
       snowball-desktop
       network-manager
       desktop-base
-      desktop.default
+      desktop
       hidpi
       tinc-client-a
       vscode
@@ -160,6 +160,7 @@ in
     sshfs
     google-chrome
     orca-slicer
+    tor-browser
   ];
 
   services.printing.drivers = [
