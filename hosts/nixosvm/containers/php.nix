@@ -11,6 +11,7 @@ in {
       phpfpmSocketName = config.services.phpfpm.pools.php.socket;
     in {
       imports = [
+        mainFlake.nixosModules.php
         mainFlake.nixosModules.sendmail
         modules.container-common
       ];
@@ -36,7 +37,7 @@ in {
         };
       };
 
-      # custom pool because the default one has an excess of workers 
+      # custom pool because the default one has an excess of workers
       services.phpfpm.pools."${poolName}" = {
         user = "nginx";
         settings.pm = "dynamic";
@@ -52,6 +53,7 @@ in {
         #phpOptions = ''
         #  sendmail_path = "/run/wrappers/bin/sendmail"
         #'';
+        phpOptions = config.services.phpfpm.ourDefaultPhpOptions;
       };
 
       services.mysql.enable = true;

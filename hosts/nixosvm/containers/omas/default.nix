@@ -26,6 +26,7 @@ in {
     in {
       imports = [
         mainFlake.nixosModules.sendmail
+        mainFlake.nixosModules.php
         modules.container-common
         ./discourse.nix
         #./kanidm.nix

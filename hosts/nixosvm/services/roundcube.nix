@@ -48,4 +48,6 @@ in
       { addr = "0.0.0.0"; port = config.networking.firewall.allowedPorts.webmail.port; }
     ];
   };
+
+  services.phpfpm.pools.roundcube.phpOptions = config.services.phpfpm.ourDefaultPhpOptions;
 }

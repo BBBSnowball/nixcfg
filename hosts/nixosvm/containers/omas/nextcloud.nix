@@ -92,6 +92,8 @@ in
     phpOptions."opcache.interned_strings_buffer" = "23";
     # Admin interface was complaining about not enough memory.
     phpOptions.memory_limit = lib.mkForce "512M";  # default is equal to max upload file size
+
+    phpOptions."session.upload_progress.enabled" = "0";
   };
 
   systemd.services."nextcloud-setup" = {
@@ -101,4 +103,6 @@ in
   systemd.services."phpfpm-nextcloud" = {
     path = with pkgs; [ exiftool ];
   };
+
+  services.phpfpm.pools.nextcloud.phpOptions = config.services.phpfpm.ourDefaultPhpOptions;
 }

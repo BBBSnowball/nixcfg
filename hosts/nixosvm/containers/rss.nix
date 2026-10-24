@@ -1,4 +1,4 @@
-{ config, lib, modules, nixpkgs-rss, ... }:
+{ config, lib, mainFlake, modules, nixpkgs-rss, ... }:
 let
   ports = config.networking.firewall.allowedPorts;
 in {
@@ -9,7 +9,10 @@ in {
       poolName = "my_selfoss_pool";
       phpfpmSocketName = config.services.phpfpm.pools.my_selfoss_pool.socket;
     in {
-      imports = [ modules.container-common ];
+      imports = [
+        mainFlake.nixosModules.php
+        modules.container-common
+      ];
 
       environment.systemPackages = with pkgs; [
       ];
@@ -30,11 +33,11 @@ in {
               location ~ ^/selfoss/php/(.*)$ {
                 alias /var/lib/selfoss/index.php?$1;
                 fastcgi_pass unix:/run/phpfpm/my_selfoss_pool.sock;
-            
+
                 # We could include ${pkgs.nginx}/conf/fastcgi_params but we need a different
                 # SCRIPT_FILENAME, SCRIPT_NAME and REQUEST_URI.
 
-                fastcgi_param SCRIPT_FILENAME /var/lib/selfoss/index.php;                                                                                     
+                fastcgi_param SCRIPT_FILENAME /var/lib/selfoss/index.php;
                 fastcgi_param SCRIPT_NAME /selfoss/index.php;
                 fastcgi_param REQUEST_URI        /selfoss/$1;
 
@@ -51,7 +54,7 @@ in {
                 fastcgi_param  HTTPS              $https if_not_empty;
 
                 fastcgi_param  GATEWAY_INTERFACE  CGI/1.1;
-                fastcgi_param  SERVER_SOFTWARE    nginx/$nginx_version;                                                                                       
+                fastcgi_param  SERVER_SOFTWARE    nginx/$nginx_version;
 
                 fastcgi_param  REMOTE_ADDR        $remote_addr;
                 fastcgi_param  REMOTE_PORT        $remote_port;
@@ -66,8 +69,8 @@ in {
               # see https://github.com/SSilence/selfoss/wiki/nginx-configuration
 
               # regex matches win so make this a regex match
-              location ~ ^/selfoss/favicons/(.*)$   { alias /var/lib/selfoss/data/favicons/$1; }                                                                     
-              location ~ ^/selfoss/thumbnails/(.*)$ { alias /var/lib/selfoss/data/thumbnails/$1; }                                                                   
+              location ~ ^/selfoss/favicons/(.*)$   { alias /var/lib/selfoss/data/favicons/$1; }
+              location ~ ^/selfoss/thumbnails/(.*)$ { alias /var/lib/selfoss/data/thumbnails/$1; }
 
               location ~ ^/selfoss/public/(.*)$     { alias /var/lib/selfoss/public/$1; }
 
@@ -100,7 +103,7 @@ in {
         pool = "${poolName}";
       };
 
-      # custom pool because the default one has an excess of workers 
+      # custom pool because the default one has an excess of workers
       services.phpfpm.pools."${poolName}" = {
         user = "nginx";
         settings.pm = "dynamic";
@@ -113,6 +116,7 @@ in {
         settings."listen.group" = "nginx";
         settings."listen.mode" = "0600";
         settings."catch_workers_output" = 1;
+        phpOptions = config.services.phpfpm.ourDefaultPhpOptions;
       };
 
       system.activationScripts.wwwroot = lib.stringAfter ["users" "groups"] ''

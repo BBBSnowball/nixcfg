@@ -15,6 +15,7 @@ in {
       '';
     in {
       imports = [
+        mainFlake.nixosModules.php
         mainFlake.nixosModules.sendmail
         modules.container-common
         ./parts/wordpress-pkgs.nix
@@ -52,6 +53,8 @@ in {
         };
       };
 
+      services.phpfpm.pools."wordpress-${name}".phpOptions = config.services.phpfpm.ourDefaultPhpOptions;
+
       services.mysql.settings.mysqld.skip-networking = true;
 
       programs.sendmail-to-smarthost = {
@@ -66,6 +69,6 @@ in {
   };
 
   systemd.services."container@${containerName}".serviceConfig.LoadCredential = [ "smtp-password:${secretForHost}/smtp-password.txt" ];
-  
+
   networking.firewall.allowedPorts."${name}-wordpress" = 8086;
 }

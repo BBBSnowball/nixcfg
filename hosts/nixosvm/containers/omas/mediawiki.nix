@@ -45,7 +45,7 @@ let
       authorization.rules.groups.required = [
         "cn=Omas_intern,ou=groups,${basedn}"
       ];
-      
+
       # Configuration for Extension:LDAPGroups
       groupsync.locally-managed = [
         # all relevant groups are implicitly in this list
@@ -209,7 +209,7 @@ in
   services.phpfpm.pools.mediawiki.phpOptions = ''
     upload_max_filesize = 10M
     post_max_size = 15M
-  '';
+  '' + config.services.phpfpm.ourDefaultPhpOptions;
 
   systemd.services.mediawiki-init.serviceConfig.LoadCredential = [ "password:secret_wiki-admin-password" ];
 

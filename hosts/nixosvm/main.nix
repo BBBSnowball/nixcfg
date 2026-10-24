@@ -22,6 +22,7 @@ in {
       namedFirewallPorts
       auto-upgrade
       hardened
+      php
       snowball-vm-sonline0
       nixcfg-sync
       ./services/headscale.nix

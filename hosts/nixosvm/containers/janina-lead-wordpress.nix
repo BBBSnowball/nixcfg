@@ -15,6 +15,7 @@ in {
       '';
     in {
       imports = [
+        mainFlake.nixosModules.php
         mainFlake.nixosModules.sendmail
         modules.container-common
         ./parts/wordpress-pkgs.nix
@@ -60,6 +61,8 @@ in {
           };
         };
       };
+
+      services.phpfpm.pools."wordpress-${name}".phpOptions = config.services.phpfpm.ourDefaultPhpOptions;
 
       services.mysql.settings.mysqld.skip-networking = true;
 
