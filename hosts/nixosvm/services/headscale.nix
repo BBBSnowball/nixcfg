@@ -1,4 +1,4 @@
-{ config, privateForHost, ... }:
+{ pkgs, config, privateForHost, ... }:
 let
   port = 8088;
   inherit (privateForHost.sonline0) infoDomain serverExternalIpv6 ipv6Net;
@@ -32,8 +32,14 @@ in
 
       # required for Fortinet
       # see https://tailscale.com/kb/1181/firewalls
-      randomize_client_port = true;
+      #randomize_client_port = true;
+
+      policy.path = "/etc/headscale/policy.yaml";
     };
+  };
+
+  environment.etc."headscale/policy.yaml".source = (pkgs.formats.yaml { }).generate "headscale-policy.yaml" {
+    randomizeClientPort = true;
   };
 
   # The service will often close its database and then hang until it is killed.
