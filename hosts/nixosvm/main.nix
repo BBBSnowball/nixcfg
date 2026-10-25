@@ -25,6 +25,7 @@ in {
       php
       snowball-vm-sonline0
       nixcfg-sync
+      ./services/bind.nix
       ./services/headscale.nix
       ./services/munin
       ./services/openvpn.nix
