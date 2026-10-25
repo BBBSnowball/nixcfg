@@ -1,7 +1,7 @@
-{ pkgs, config, privateForHost, ... }:
+{ pkgs, config, privateForHost, secretForHost, ... }:
 let
   port = 8088;
-  inherit (privateForHost.sonline0) infoDomain serverExternalIpv6 ipv6Net;
+  inherit (privateForHost.sonline0) infoDomain spaceDomain serverExternalIpv6 ipv6Net;
   inherit (config.networking) upstreamIp externalIp;
 in
 {
@@ -25,7 +25,20 @@ in
 
       dns = {
         override_local_dns = false;
-        magic_dns = false;
+        magic_dns = true;
+
+        # see https://github.com/juanfont/headscale/pull/3554
+        certificates.enabled = true;
+        base_domain = "hs.${spaceDomain}";
+        challenge = {
+          provider = {
+            name = "rfc2136";
+            server = "localhost:${builtins.toString config.networking.firewall.allowedPorts.bind-dns.port}";
+            key_name = "ddns-key";
+            key_alg = "hmac-sha256";
+            key_path = "/run/credentials/headscale.service/ddns-key";
+          };
+        };
       };
 
       logtail.enabled = false;
@@ -34,17 +47,22 @@ in
       # see https://tailscale.com/kb/1181/firewalls
       #randomize_client_port = true;
 
-      policy.path = "/etc/headscale/policy.yaml";
+      policy.path = "/etc/headscale/policy.json";
     };
   };
 
-  environment.etc."headscale/policy.yaml".source = (pkgs.formats.yaml { }).generate "headscale-policy.yaml" {
+  #environment.etc."headscale/policy.yaml".source = (pkgs.formats.yaml { }).generate "headscale-policy.yaml" {
+  environment.etc."headscale/policy.json".source = (pkgs.formats.json { }).generate "headscale-policy.json" {
     randomizeClientPort = true;
   };
 
   # The service will often close its database and then hang until it is killed.
   # There is no point in waiting for that for too long.
   systemd.services.headscale.serviceConfig.TimeoutStopSec = 5;
+
+  systemd.services.headscale.serviceConfig.LoadCredential = [
+    "ddns-key:${secretForHost}/headscale-ddns-key"
+  ];
 
   networking.firewall.allowedPorts.headscale = port;
 
