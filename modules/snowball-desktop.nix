@@ -30,7 +30,7 @@
     qrencode  # also useful for cli with `-t ANSI` but I will prefer SSH/SFTP for headless systems
     (self.packages.${pkgs.stdenv.hostPlatform.system}.add_recently_used or self.inputs.routeromen.packages.${pkgs.stdenv.hostPlatform.system}.add_recently_used)
     clementine
-    xorg.xev
+    xev
     #glxinfo
     mesa-demos
   ] ++ (builtins.filter (p: p.meta.available) [

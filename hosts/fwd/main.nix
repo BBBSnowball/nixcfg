@@ -9,7 +9,7 @@ in
       snowball-desktop
       network-manager
       desktop-base
-      desktop.default
+      desktop
       hidpi
       #tinc-client-a
       vscode

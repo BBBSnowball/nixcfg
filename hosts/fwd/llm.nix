@@ -1,15 +1,18 @@
 { pkgs, nixpkgs-unstable, ... }:
 let
   pkgs-unstable = nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+  #pkgs-for-ollama = pkgs-unstable;
+  pkgs-for-ollama = pkgs;
+  acceleration = "rocm";
 in
 {
   services.ollama = rec {
     enable = true;
-    acceleration = "rocm";
+    #acceleration = "rocm";  # not supported anymore
     #acceleration = false;
     package = if acceleration != false
-    then pkgs-unstable."ollama-${acceleration}"
-    else pkgs-unstable.ollama;
+    then pkgs-for-ollama."ollama-${acceleration}"
+    else pkgs-for-ollama.ollama;
   };
 
   services.nextjs-ollama-llm-ui = {

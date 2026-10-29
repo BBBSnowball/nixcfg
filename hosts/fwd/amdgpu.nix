@@ -30,4 +30,6 @@
   nixpkgs.allowUnfreeByName = [
     "unigine-superposition"
   ];
+
+  nixpkgs.config.rocmSupport = true;
 }
