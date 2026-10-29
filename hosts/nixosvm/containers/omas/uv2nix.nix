@@ -2,11 +2,14 @@
 with pkgs;
 let inherit (pkgs) lib; in
 rec {
+  # We need this fix:
+  # https://github.com/pyproject-nix/pyproject.nix/issues/458
+  # https://github.com/pyproject-nix/pyproject.nix/commit/489adad94b0360044ae9b16f5265925f73d439f0
   pyproject-nix-src = fetchFromGitHub {
     owner = "pyproject-nix";
     repo = "pyproject.nix";
-    rev = "8063ec98edc459571d042a640b1c5e334ecfca1e";
-    hash = "sha256-1GSaoubGtvsLRwoYwHjeKYq40tLwvuFFVhGrG8J9Oek=";
+    rev = "489adad94b0360044ae9b16f5265925f73d439f0";
+    hash = "sha256-oZ055iZrhdr6BemnmU825xz3AlGIoYHdPJgPKFaKXo0=";
   };
   pyproject-nix = import pyproject-nix-src {
     inherit lib;
