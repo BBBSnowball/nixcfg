@@ -2,6 +2,7 @@
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
   inputs.nixpkgs-unstable.url = "github:NixOS/nixpkgs";
   #inputs.nixpkgs-ollama.url = "github:NixOS/nixpkgs";
+  inputs.nixpkgs-mongodb.url = "github:NixOS/nixpkgs/08d3a97586f6b6343b3b5e799980773629432610";
   inputs.routeromen.url = "github:BBBSnowball/nixcfg";
   inputs.routeromen.inputs.nixpkgs.follows = "nixpkgs";
   inputs.flake-registry.url = "github:NixOS/flake-registry";
