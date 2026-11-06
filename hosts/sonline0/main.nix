@@ -13,6 +13,7 @@ in {
       routeromen.nixosModules.snowball-headless
       routeromen.nixosModules.nixcfg-sync
       routeromen.nixosModules.sendmail
+      routeromen.nixosModules.hardened
       ./vms.nix
       ./kexec.nix
       #./ipv6.nix
