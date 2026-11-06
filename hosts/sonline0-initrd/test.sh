@@ -9,7 +9,7 @@ dir="$1"
 
 args=(-m 8192)
 args+=(-kernel "$dir"/bzImage -initrd "$dir"/initrd)
-cmdline="boot.shell_on_fail"
+cmdline="boot.shell_on_fail systemd.setenv=SYSTEMD_SULOGIN_FORCE=1"
 
 if false ; then
   # ncurses interface. The downside is that we only get 80x25 chars and

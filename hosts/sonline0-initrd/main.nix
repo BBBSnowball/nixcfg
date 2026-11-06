@@ -1,5 +1,11 @@
 { lib, pkgs, config, privateForHost, nixpkgs, ... }:
 let
+  # withNix=true won't work, right now
+  # - nix will not be fully functional because it fails to do its /real-root mount
+  #   tricks with the initramfs:
+  #   error: cannot pivot old root directory onto '/nix/store/*.drv.chroot/real-root': Invalid argument
+  # - many parts are missing since we changed initrd to use systemd
+
   inherit (config.boot.initrd) testInQemu withNix;
   privateValues = import "${privateForHost}/initrd.nix" { inherit testInQemu; };
   inherit (privateValues) secretDir;
@@ -37,6 +43,11 @@ in
       (usbutils // { meta.mainProgram = "lsusb"; })
       (util-linux // { meta.mainProgram = "lsblk"; })
       passphrase
+      iproute2
+
+      # for debugging
+      gnugrep
+      procps
     ];
     # extraBin adds them without the replaced paths for some reason so we add them in postCommands, instead.
     extraBin2 = if !withNix then [] else with pkgs; [
@@ -67,10 +78,14 @@ in
         extraUtils = config.system.build.bootStage1.extraUtils;
       in ''
         Subsystem sftp ${pkgs.openssh}/libexec/sftp-server
+
+        # avoid this error: `'xterm-256color': unknown terminal type.`
+        SetEnv TERM=linux
       '' + (if extraBin2 == [] then "" else ''
         #NOTE We have to set it here because /etc/profile will not be evaluated in a non-interactive shell
         #     and we need nix-store on the path for nix-copy-closure.
-        SetEnv PATH=${nixpkgs.lib.makeBinPath extraBin2}:/bin
+        # This doesn't work.
+        #SetEnv PATH=${nixpkgs.lib.makeBinPath extraBin2}:/bin
         #SetEnv LD_LIBRARY_PATH=''${extraUtils}/lib  # would cause infinite recursion
       '');
     };
@@ -79,8 +94,12 @@ in
     #    copy_bin_and_libs $x
     #  done
     #'';
-    systemd.initrdBin = extraBin;
-  
+    systemd.initrdBin = extraBin ++ extraBin2;
+
+    systemd.storePaths = [
+      ''${./dhcpcd.conf}''
+    ];
+
     availableKernelModules = [
       "sd_mod" "igb" "dm-snapshot"
       "ipmi_devintf" "ipmi_si" "ipmi_ssif"
@@ -99,41 +118,85 @@ in
     secrets."/etc/secretenv" = "${secretDir}/secretenv";
     secrets."/var/lib/dhcpcd/duid" = "${secretDir}/duid";
     secrets."/var/db/dhcpcd/duid" = "${secretDir}/duid";
-    network.postCommands = lib.mkMerge [(lib.mkBefore (lib.optionalString withNix ''
-      #NOTE nix will not be fully functional because it fails to do its /real-root mount
-      #     tricks with the initramfs:
-      #     error: cannot pivot old root directory onto '/nix/store/*.drv.chroot/real-root': Invalid argument
-      export PATH=${nixpkgs.lib.makeBinPath extraBin2}:$PATH
 
-      mkdir -p /etc/ssl/certs
-      ln -s ${pkgs.cacert.out}/etc/ssl/certs/ca-bundle.crt $out/etc/ssl/certs/
-      ln -s ca-bundle.crt $out/etc/ssl/certs/ca-certificates.crt
-      ln -s ${pkgs.cacert.p11kit}/etc/ssl/trust-source $out/etc/ssl/trust-source
-    '')) (lib.mkAfter (lib.optionalString withNix ''
-      # We must do this after the commands that the SSH module adds to init /etc/passwd.
-      # That's why it is in the mkAfter part.
-      users=""
-      for i in `seq 32` ; do
-        echo "nixbld$i:x:$((30000+$i)):30000:Nix build user $i:/var/empty:$(which nologin)" >>/etc/passwd
-        users=$users,nixbld$i
-      done
-      echo "nixbld:x:30000:nixbld1$users" >>/etc/group
-    '')) (lib.mkAfter ''
-      # https://www.scaleway.com/en/docs/dedibox-network/ipv6/quickstart/
-      #dhcpd -cf /etc/dhcp/dhclient6.conf -6 -P -v enp1s0f0
-      # -> not supported anymore for NixOS because it is end-of-life
-      # https://www.scaleway.com/en/docs/tutorials/dhcpcd-dedibox/
-      mkdir -p /var/db /var/run
-      ${pkgs.dhcpcd}/bin/dhcpcd -6 -f ${./dhcpcd.conf} &
+    systemd.services.ca-bundle = lib.mkIf withNix {
+      wantedBy = [ "initrd.target" ];
+      serviceConfig.Type = "oneshot";
+      script = ''
+        mkdir -p /etc/ssl/certs
+        ln -s ${pkgs.cacert.out}/etc/ssl/certs/ca-bundle.crt $out/etc/ssl/certs/
+        ln -s ca-bundle.crt $out/etc/ssl/certs/ca-certificates.crt
+        ln -s ${pkgs.cacert.p11kit}/etc/ssl/trust-source $out/etc/ssl/trust-source
+      '';
+    };
 
-      source /etc/secretenv
-      ip -6 a add $ipv6/56 dev ${iface}
+    systemd.services.scaleway-ipv6 = {
+      wantedBy = [
+        "initrd.target"
+      ];
+      path = [ pkgs.coreutils pkgs.iproute2 ];
+      after = [
+        "network.target"
+        "network-online.target"
+        "initrd-nixos-copy-secrets.service"
+        #"sys-subsystem-net-devices-ens3.device"
+        "systemd-networkd-wait-online@ens3.service"
+      ];
+      wants = [
+        "systemd-networkd-wait-online@ens3.service"
+      ];
+      unitConfig.DefaultDependencies = false;
+      before = [
+        "shutdown.target"
+      ];
+      conflicts = [
+        "shutdown.target"
+      ];
 
-      # The init script will wait for us to paste a passphrase into /crypt-ramfs/passphrase
-      # but only if we have configured some luks device. We used to sleep here but that should
-      # not be necessary anymore.
-      #${if testInQemu then "sleep inf" else ""}
-    '')];
+      #serviceConfig.Type = "oneshot";
+      serviceConfig.Type = "simple";
+      preStart = ''
+        mkdir -p /var/db /var/run
+      '';
+      script = ''
+        # https://www.scaleway.com/en/docs/dedibox-network/ipv6/quickstart/
+        #dhcpd -cf /etc/dhcp/dhclient6.conf -6 -P -v enp1s0f0
+        # -> not supported anymore for NixOS because it is end-of-life
+        # https://www.scaleway.com/en/docs/tutorials/dhcpcd-dedibox/
+        ${pkgs.dhcpcd}/bin/dhcpcd -6 -f ${./dhcpcd.conf} --nobackground
+      '';
+      postStart = ''
+        source /etc/secretenv
+        ip -6 a add $ipv6/56 dev ${iface}
+
+        # The init script will wait for us to paste a passphrase into /crypt-ramfs/passphrase
+        # but only if we have configured some luks device.
+      '';
+    };
+
+    # This doesn't work.
+    #systemd.services."emergency.service".environment.PATH = ''/bin:/sbin:${nixpkgs.lib.makeBinPath extraBin2}'';
+
+    systemd.groups.nixbld = lib.mkIf withNix {
+      gid = 30000;
+    };
+
+    systemd.users = lib.mkIf withNix (with builtins;
+      listToAttrs (
+        genList (i: rec {
+          name = "nixbld${toString (i + 1)}";
+          value = {
+            uid = 30000 + i + 1;
+            group = "nixbld";
+            #description = "Nix build user ${toString (i + 1)}";
+            #home = "/var/empty";  # This is the default, which is fortunate because we cannot change it.
+            shell = "/run/current-system/sw/bin/nologin";
+            #createHome = false;
+            #isSystemUser = true;
+          };
+        }) 32
+      )
+    );
 
     luks.devices = lib.listToAttrs (lib.imap1 (i: id: lib.nameValuePair "luks${toString i}" {
       device = "/dev/disk/by-id/${id}-part2";
@@ -141,6 +204,17 @@ in
       # https://wiki.archlinux.org/title/Dm-crypt/Specialties#Disable_workqueue_for_increased_solid_state_drive_(SSD)_performance
       bypassWorkqueues = true;
     }) privateValues.disk-ids);
+
+    systemd.settings.Manager.DefaultDeviceTimeoutSec = lib.mkIf testInQemu "10s";
+
+    #systemd.targets."initrd-root-device".unitConfig.OnFailure = lib.mkIf testInQemu "";
+    #systemd.targets."initrd-root-fs".unitConfig.OnFailure = lib.mkIf testInQemu "";
+    #systemd.targets."initrd-fs".unitConfig.OnFailure = lib.mkIf testInQemu "";
+
+    systemd.contents."/etc/initrd-variant/test"    = lib.mkIf testInQemu                { text = "for test with qemu"; };
+    systemd.contents."/etc/initrd-variant/nix"     = lib.mkIf withNix                   { text = "with Nix daemon"; };
+    systemd.contents."/etc/initrd-variant/vanilla" = lib.mkIf (!testInQemu && !withNix) { text = "with Nix daemon"; };
+    systemd.contents."/etc/initrd-variant/any"     = lib.mkIf true                      { text = "always present"; };
   };
 }
 

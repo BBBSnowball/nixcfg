@@ -10,6 +10,7 @@
 
   outputs = { self, nixpkgs, routeromen, ... }@flakeInputs:
   let
+    inherit (nixpkgs) lib;
     pkgs = nixpkgs.legacyPackages.x86_64-linux;
 
     addSuffix = suffix: nixpkgs.lib.mapAttrs' (k: nixpkgs.lib.nameValuePair (k+suffix));
@@ -25,7 +26,7 @@
         kernel
         initialRamdisk
         initialRamdiskSecretAppender;
-  
+
       make-sonline0-initrd = (pkgs.writeShellScriptBin "mkinitrd" ''
         set -e
         umask 077
@@ -52,13 +53,13 @@
             if [ -n "$ipv4" ] ; then
               echo "Host initrd"
               echo "  HostName $ipv4"
-              echo -n "  Port "; 
+              echo -n "  Port ";
               nix eval --impure --expr '(import /etc/nixos/hosts/sonline0/private/data/by-host/sonline0/initrd.nix { testInQemu = false; }).port'
             fi
             if [ -n "$ipv6" ] ; then
               echo "Host initrd6"
               echo "  HostName $ipv6"
-              echo -n "  Port "; 
+              echo -n "  Port ";
               nix eval --impure --expr '(import /etc/nixos/hosts/sonline0/private/data/by-host/sonline0/initrd.nix { testInQemu = false; }).port'
             fi
           fi
@@ -100,6 +101,7 @@
         type = "app";
         program = (pkgs.writeShellScript "test-sonline0-initrd" ''
           set -xe
+          export PATH="$PATH:${lib.getBin pkgs.qemu_kvm}/bin"
           ${packages.x86_64-linux.make-sonline0-initrd-test}/bin/mkinitrd
           ${./test.sh} result-initrd-test
         '').outPath;
@@ -108,8 +110,9 @@
         type = "app";
         program = (pkgs.writeShellScript "test-sonline0-initrd" ''
           set -xe
+          export PATH="$PATH:${lib.getBin pkgs.qemu_kvm}/bin"
           ${packages.x86_64-linux.make-sonline0-initrd-install-test}/bin/mkinitrd
-          ${./test.sh} result-initrd-test
+          ${./test.sh} result-initrd-install-test
         '').outPath;
       };
     };
