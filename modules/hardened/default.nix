@@ -160,5 +160,11 @@ in
     # Ignore outgoing ICMP redirects (this is ipv4 only)
     boot.kernel.sysctl."net.ipv4.conf.all.send_redirects" = mkDefault false;
     boot.kernel.sysctl."net.ipv4.conf.default.send_redirects" = mkDefault false;
+
+    # Disable multipath TCP.
+    # This is not a fix for CVE-2026-98432 but MPTCP is required for one of the
+    # exploit paths. We are not intentionally using MPTCP, so let's disable it as
+    # defense-in-depth.
+    boot.kernel.sysctl."net.mptcp.enabled" = mkDefault false;
   };
 }
