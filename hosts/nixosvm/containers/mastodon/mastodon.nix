@@ -91,6 +91,10 @@
         alias = "/var/www/impressum.html";
         extraConfig = ''default_type text/html;'';
       };
+      locations."~ /reg-from-about" = {
+        alias = "/var/www/register.html";
+        extraConfig = ''default_type text/html;'';
+      };
     };
     #services.nginx.recommendedProxySettings = lib.mkForce false;
 
