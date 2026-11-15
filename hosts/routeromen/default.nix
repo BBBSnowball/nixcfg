@@ -28,6 +28,7 @@ in {
       snowball-headless-big
       ./msmtp.nix
       ./local-wifi.nix
+      hardened
     ]);
 
   # Use the systemd-boot EFI boot loader.
