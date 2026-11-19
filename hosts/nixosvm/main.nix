@@ -15,6 +15,8 @@ let
   ports = config.networking.firewall.allowedPorts;
 
   useNftables = true;
+
+  usePHP = true;
 in {
   imports =
     with routeromen.nixosModules; [
@@ -29,7 +31,6 @@ in {
       ./services/headscale.nix
       ./services/munin
       ./services/openvpn.nix
-      #./services/roundcube.nix
       ./services/taskserver.nix
       ./services/tinc.nix
       (if useNftables then ./firewall-nftables.nix else ./firewall-iptables-restore.nix)
@@ -40,19 +41,21 @@ in {
       #./containers/flohmarkt
       ./containers/git.nix
       ./containers/hedgedoc.nix
-      #./containers/janina-wordpress.nix
-      #./containers/janina-komm-wordpress.nix
-      #./containers/janina-lead-wordpress.nix
       ./containers/mastodon
       ./containers/mate.nix
-      #./containers/notes.nix
-      #./containers/omas
-      #./containers/rss.nix
-      #./containers/php.nix
       #./containers/weechat.nix
       ./services/send-mail.nix
       ../../hotfix-modules/nginx-1.28.3.nix
-
+    ]) ++ (if usePHP then (map withFlakeInputs [
+      #./containers/janina-wordpress.nix
+      ./containers/janina-komm-wordpress.nix
+      #./containers/janina-lead-wordpress.nix
+      ./containers/notes.nix
+      ./containers/omas
+      ./containers/rss.nix
+      ./containers/php.nix
+      ./services/roundcube.nix
+    ]) else [
       {
         networking.firewall.allowedPorts.rss  = 8084;
         networking.firewall.allowedPorts.notes-magpie  = 8082;
