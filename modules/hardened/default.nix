@@ -166,5 +166,19 @@ in
     # exploit paths. We are not intentionally using MPTCP, so let's disable it as
     # defense-in-depth.
     boot.kernel.sysctl."net.mptcp.enabled" = mkDefault false;
+
+    security.pki.caCertificateBlacklist = [
+      # already set by NixOS
+      "Comodo AAA Services root"
+
+      # CVE-2026-111943 (for Go)
+      # https://blog.talosintelligence.com/compromised-intermediate-certificates/
+      # https://bugzilla.mozilla.org/show_bug.cgi?id=2083449
+      # -> not present in upstream anymore
+      #"emSign ECC Root CA - G3"
+
+      # Do we want to trust eMudhra's other certs? Probably not.
+      "emSign Root CA - G1"
+    ];
   };
 }
