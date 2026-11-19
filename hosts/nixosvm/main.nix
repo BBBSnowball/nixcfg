@@ -41,17 +41,23 @@ in {
       ./containers/git.nix
       ./containers/hedgedoc.nix
       #./containers/janina-wordpress.nix
-      ./containers/janina-komm-wordpress.nix
+      #./containers/janina-komm-wordpress.nix
       #./containers/janina-lead-wordpress.nix
       ./containers/mastodon
       ./containers/mate.nix
-      ./containers/notes.nix
-      ./containers/omas
-      ./containers/rss.nix
-      ./containers/php.nix
+      #./containers/notes.nix
+      #./containers/omas
+      #./containers/rss.nix
+      #./containers/php.nix
       #./containers/weechat.nix
       ./services/send-mail.nix
       ../../hotfix-modules/nginx-1.28.3.nix
+
+      {
+        networking.firewall.allowedPorts.rss  = 8084;
+        networking.firewall.allowedPorts.notes-magpie  = 8082;
+        networking.firewall.allowedPorts.notes-magpie-ext = 8083;
+      }
     ]);
 
   users.users.root.openssh.authorizedKeys.keyFiles = let
