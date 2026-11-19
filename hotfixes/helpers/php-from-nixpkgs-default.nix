@@ -1,0 +1,73 @@
+{
+  lib,
+  callPackage,
+  stdenv,
+  llvmPackages,
+  pcre2,
+  path,
+}:
+
+let
+  mkPhp =
+    { version, hash }:
+    let
+      base = callPackage "${path}/pkgs/development/interpreters/php/generic.nix" {
+        stdenv = if stdenv.cc.isClang then llvmPackages.stdenv else stdenv;
+        pcre2 = pcre2.override {
+          withJitSealloc = false; # See https://bugs.php.net/bug.php?id=78927 and https://bugs.php.net/bug.php?id=78630
+        };
+        inherit version hash;
+      };
+    in
+    base.withExtensions (
+      { all, ... }:
+      with all;
+      [
+        bcmath
+        calendar
+        curl
+        ctype
+        dom
+        exif
+        fileinfo
+        filter
+        ftp
+        gd
+        gettext
+        gmp
+        iconv
+        intl
+        ldap
+        mbstring
+        mysqli
+        mysqlnd
+        openssl
+        pcntl
+        pdo
+        pdo_mysql
+        pdo_odbc
+        pdo_pgsql
+        pdo_sqlite
+        pgsql
+        posix
+        readline
+        session
+        simplexml
+        sockets
+        soap
+        sodium
+        sysvsem
+        sqlite3
+        tokenizer
+        xmlreader
+        xmlwriter
+        zip
+        zlib
+      ]
+      ++ lib.optionals (lib.versionOlder version "8.4") [ all.imap ]
+      ++ lib.optionals (lib.versionOlder version "8.5") [ all.opcache ]
+    );
+in
+{
+  inherit mkPhp;
+}
