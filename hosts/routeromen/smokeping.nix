@@ -224,4 +224,5 @@ in
     { addr = "0.0.0.0"; port = config.services.smokeping.ourPort; }
     { addr = "[::]"; port = config.services.smokeping.ourPort; }
   ];
+  config.services.nginx.virtualHosts.smokeping.http2 = false;
 }
