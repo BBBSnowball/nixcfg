@@ -117,7 +117,8 @@ in
             deny all;
           }
 
-          resolver 9.9.9.9;
+          #resolver 9.9.9.9;  # doesn't find the domain, at the moment, for some reason...
+          resolver 1.1.1.1;
           proxy_set_header Connection ''';
           proxy_set_header Authorization ''';
           proxy_set_header Referer $s3_referer;  # added by us
