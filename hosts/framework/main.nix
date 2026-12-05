@@ -36,7 +36,7 @@ in
       #./ipfs.nix
       ./llm.nix
       ./moreSecure.nix
-      ./teensy.nix
+      #./teensy.nix  # teensyduino is marked broken
       ./wireguard-test.nix
     ];
 
@@ -96,8 +96,8 @@ in
     "armv7l-linux"
     #"riscv32-linux"  # would build qemu. yuck.
     #"riscv64-linux"
-    "wasm32-wasi"
-    "wasm64-wasi"
+    "wasm32-wasip1"
+    "wasm64-wasip1"
   ];
 
   programs.wireshark.enable = true;

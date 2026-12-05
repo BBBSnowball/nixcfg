@@ -7,6 +7,8 @@
 
   #programs.emacs.defaultEditor = true;
 
+  #NOTE This needs a tarball from nixos.org, not github:Nixos/...
+  #  https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz
   programs.command-not-found.enable = true;
   documentation.dev.enable = true;
 
