@@ -31,6 +31,15 @@ let
 
   cacheDirectoryReal = "/var/cache/dedicated/nginx-f42";
   cacheDirectory = "/var/cache/nginx/f42";
+
+  # We have to set a resolver here and we don't want to use any dynamic IPs here.
+  # We were using Quad9 but they are unable to serve France at the moment due to a court ruling.
+  # see https://uptime.quad9.net/maintenance/1131466?mp=true
+  # We are using FFMUC's resolver, for now.
+  # see https://dns-setup.ffmuc.net/
+  # We don't have any reason to apply this fix for hosts outside of France.
+  #resolver = "9.9.9.9";
+  resolver = "5.1.66.255 185.150.99.255";
 in
 {
   config = {
@@ -117,8 +126,7 @@ in
             deny all;
           }
 
-          #resolver 9.9.9.9;  # doesn't find the domain, at the moment, for some reason...
-          resolver 1.1.1.1;
+          resolver ${resolver};
           proxy_set_header Connection ''';
           proxy_set_header Authorization ''';
           proxy_set_header Referer $s3_referer;  # added by us
