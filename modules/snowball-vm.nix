@@ -37,22 +37,22 @@
     modules.snowball
     modules.snowball-headless
   ];
- 
+
   config = {
     boot.loader.grub.enable = true;
     #boot.loader.grub.version = 2;
     boot.loader.grub.device = lib.mkDefault "/dev/vda";
-  
+
     #headless = true;
     #sound.enable = false;
-    boot.vesa = false;
+    #boot.vesa = false;  # not supported in 26.11 anymore
     boot.loader.grub.splashImage = null;
-  
+
     #systemd.services."serial-getty@ttyS0".enable = true;
     boot.kernelParams = [ "console=ttyS0" ];
-  
+
     #security.rngd.enable = false;  # removed in 21.09
-  
+
     services.fstrim.enable = true;
   };
 }
