@@ -105,7 +105,9 @@ in
     ];
     inherit environmentFile;
     dnsResolver = "1.1.1.1:53";
-    dnsPropagationCheck = false;  # disable check of all primary servers
+    #dnsPropagationCheck = false;  # disable check of all primary servers
+    dnsAuthoritativePropagationCheck = false;
+    dnsRecursivePropagationCheck = false;
     #group = "headscale";
     # README says that a restart is required and I don't see any code for reloading files on a signal.
     # It will use `try-reload-or-restart`, so that should be fine.
