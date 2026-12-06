@@ -6,7 +6,11 @@ let
 
   inherit (final.callPackage ./helpers/php-from-nixpkgs-default.nix {}) mkPhp;
 
-  mkNoFix = name: builtins.trace "${name} is used, might need a patch" null;
+  mkNoFix = name: fixedVersion:
+  let pkg = prev.${name}; in
+  if lib.versionAtLeast pkg.version fixedVersion
+  then pkg
+  else throw "${name} is used, it will need a patch";
 
   mkFix = { name, version, hash ? "" }: let
     pkg = prev.${name};
@@ -33,7 +37,7 @@ let
 in {
   #php = chosen;  # not necessary
 
-  php82 = mkNoFix "php82";
+  php82 = mkNoFix "php82" "8.2.36";
 
   php83 = mkFix {
     name = "php83";
@@ -45,7 +49,7 @@ in {
     version = "8.4.28";
     hash = "sha256-sjqhvlt0YprWJP0BNlwOTfbYh4RzmD8zc0lDPvNJwfc=";
   };
-  php85 = mkNoFix "php85";
+  php85 = mkNoFix "php85" "8.5.13";
 
   inherit mkPhp;
 }

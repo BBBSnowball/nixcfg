@@ -66,7 +66,7 @@ in
     # see https://discourse.nixos.org/t/proposal-to-deprecate-the-hardened-profile/63081/5
     # (We are not a desktop system but there are other good uses, e.g. containers and systemd services might use it.)
     security.allowUserNamespaces = true;
-    security.unprivilegedUsernsClone = true;
+    #security.unprivilegedUsernsClone = true;  # replaced by sysctl "user.max_user_namespaces"
 
     #security.virtualisation.flushL1DataCache = mkDefault "always";
 

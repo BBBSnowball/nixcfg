@@ -1,7 +1,8 @@
 {
   description = "Config for my NixOS hosts";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  #inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+  inputs.nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz";
   inputs.nixpkgs-unstable.url = "github:NixOS/nixpkgs";
 
   #inputs.flake-compat.url = "github:edolstra/flake-compat";

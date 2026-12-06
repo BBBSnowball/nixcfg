@@ -1,6 +1,8 @@
 {
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-  inputs.nixpkgs-small.url = "github:NixOS/nixpkgs/nixos-26.05-small";
+  #inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+  #inputs.nixpkgs-small.url = "github:NixOS/nixpkgs/nixos-26.11-small";
+  inputs.nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz";
+  inputs.nixpkgs-small.url = "https://channels.nixos.org/nixos-26.11-small/nixexprs.tar.xz";
   inputs.flake-compat.follows = "routeromen/flake-compat";
   inputs.routeromen.url = "github:BBBSnowball/nixcfg";
   inputs.routeromen.inputs.nixpkgs.follows = "nixpkgs";
