@@ -84,22 +84,24 @@ in {
 
       services.selfoss = {
         enable = true;
-        database.type = "sqlite";
-        extraConfig = ''
-          salt=22lkjl1289asdf099s8f
-          items_perpage=50
-          rss_max_items=3000
-          homepage=unread
-          base_url=/selfoss/
-          ; hide share buttons
-          share=
-          items_lifetime=100
-          ; quick 'n' dirty fix for only marking some items read:
-          items_perpage=20
-          auto_stream_more=0
-          ; php-fpm has catch_workers_output=1 and it logs to syslog
-          logger_destination=file:php://stderr
-        '';
+        #database.type = "sqlite";
+
+        settings = {
+          db_type = "sqlite";
+          salt = "22lkjl1289asdf099s8f";
+          #items_perpage = "50";
+          rss_max_items = "3000";
+          homepage = "unread";
+          base_url = "/selfoss/";
+          # hide share buttons
+          share = "";
+          items_lifetime = "100";
+          # quick 'n' dirty fix for only marking some items read:
+          items_perpage = "20";
+          auto_stream_more = "0";
+          # php-fpm has catch_workers_output=1 and it logs to syslog
+          logger_destination = "file:php://stderr";
+        };
         pool = "${poolName}";
       };
 
@@ -136,6 +138,8 @@ in {
         #ls -ld /var/lib/selfoss
       '';
     };
+
+    timeoutStartSec = "20min";
   };
 
   networking.firewall.allowedPorts.rss  = 8084;

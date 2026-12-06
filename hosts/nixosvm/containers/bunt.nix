@@ -92,6 +92,7 @@ in {
 
       services.postgresql = {
         enable = true;
+        package = pkgs.postgresql_15;
 
         enableTCPIP = false; # still keeps localhost
         settings.listen_addresses = lib.mkForce "";

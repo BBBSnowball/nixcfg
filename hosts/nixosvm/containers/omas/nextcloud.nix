@@ -13,11 +13,13 @@ in
   services.nextcloud = {
     enable = true;
     autoUpdateApps.enable = true;
-    config.adminpassFile = "secret_nextcloud-admin-password";
+
+    # "To create an admin user after the installation, use nextcloud-occ user:add <username> and nextcloud-occ group:adduser admin <username>."
+    #config.adminpassFile = "secret_nextcloud-admin-password";
     secretFile = "secret_nextcloud-config";
 
     # We have to manually specify the version, so we can ensure that migrations run between major upgrades.
-    package = pkgs.nextcloud33;
+    package = pkgs.nextcloud35;
 
     hostName = hostName;
 

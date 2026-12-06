@@ -31,6 +31,7 @@ in {
       ./services/headscale.nix
       ./services/munin
       ./services/openvpn.nix
+      ./services/postgresql.nix  # for Roundcube
       ./services/taskserver.nix
       ./services/tinc.nix
       (if useNftables then ./firewall-nftables.nix else ./firewall-iptables-restore.nix)

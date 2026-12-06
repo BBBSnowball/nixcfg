@@ -10,4 +10,7 @@
     <licence>AGPL</licence>
     <namespace>CalendarCustomCSS</namespace>
     <category>tools</category>
+    <dependencies>
+      <nextcloud min-version="33.0" max-version="99.0" />
+    </dependencies>
 </info>

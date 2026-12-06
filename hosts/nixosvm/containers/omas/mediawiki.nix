@@ -206,10 +206,10 @@ in
   };
 
   # allow larger uploads
-  services.phpfpm.pools.mediawiki.phpOptions = ''
-    upload_max_filesize = 10M
-    post_max_size = 15M
-  '' + config.services.phpfpm.ourDefaultPhpOptions;
+  services.phpfpm.pools.mediawiki.phpOptions = {
+    upload_max_filesize = "10M";
+    post_max_size = "15M";
+  } // config.services.phpfpm.ourDefaultPhpOptions;
 
   systemd.services.mediawiki-init.serviceConfig.LoadCredential = [ "password:secret_wiki-admin-password" ];
 

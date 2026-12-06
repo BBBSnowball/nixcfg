@@ -34,6 +34,7 @@ use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IConfig;
+use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\Util;
 
@@ -44,16 +45,20 @@ class BeforeTemplateRenderedListener implements IEventListener {
 	/** @var IConfig */
 	private $config;
 	/** @var IURLGenerator */
-	private $urlGenerator;
+        private $urlGenerator;
+	/** @var IRequest */
+        private $request;
 
 	public function __construct(
 		IAppManager $appManager,
 		IConfig $config,
-		IURLGenerator $urlGenerator
+                IURLGenerator $urlGenerator,
+                IRequest $request
 	) {
 		$this->appManager = $appManager;
 		$this->config = $config;
-		$this->urlGenerator = $urlGenerator;
+                $this->urlGenerator = $urlGenerator;
+                $this->request = $request;
 	}
 
 	public function handle(Event $event): void {
@@ -65,7 +70,7 @@ class BeforeTemplateRenderedListener implements IEventListener {
 			return;
 		}
 
-                $uri = \OC::$server->getRequest()->getRequestUri();
+                $uri = $this->request->getRequestUri();
                 if ($uri && strpos($uri, '/apps/calendar/embed/') !== false) {
                   Util::addStyle('calendarcustomcss', 'calendar');
                 }

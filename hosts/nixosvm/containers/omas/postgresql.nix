@@ -2,6 +2,8 @@
 {
   services.postgresql = {
     enable = true;
+    package = pkgs.postgresql_15;
+    extensions = ps: with ps; [ pgvector ];
 
     enableTCPIP = false; # still keeps localhost
     settings.listen_addresses = lib.mkForce "";
@@ -36,7 +38,8 @@
   with builtins;
   let
     cfg = config.services.postgresql;
-    inherit (cfg) package dataDir;
+    # finalPackage includes extensions, e.g. pgvector for Discourse.
+    inherit (cfg) package finalPackage dataDir;
     inherit (package) psqlSchema;
     parentDir = dirOf dataDir;
     # dataDir default is "/var/lib/postgresql/${config.services.postgresql.package.psqlSchema}"
@@ -50,9 +53,9 @@
         echo "Upgrading PostgreSQL from $(readlink "${parentDir}/current-data") to ${psqlSchema}..."
 
         # initdb has already been done by NixOS' pre-start script
-        ( cd "${parentDir}" && ${package}/bin/pg_upgrade \
+        ( cd "${parentDir}" && ${finalPackage}/bin/pg_upgrade \
           --old-datadir "$(readlink -f "${parentDir}/current-data")" --new-datadir "${dataDir}" \
-          --old-bindir "${parentDir}/current-pkg/bin" --new-bindir "${package}/bin" )
+          --old-bindir "${parentDir}/current-pkg/bin" --new-bindir "${finalPackage}/bin" )
 
         touch "${dataDir}/.upgrade_done"
 
@@ -64,7 +67,10 @@
     '';
     postStart = lib.mkAfter ''
       ln -sfT "${psqlSchema}" "${parentDir}/current-data"
-      if [ ! -e "${parentDir}/current-pkg" ] || [ "$(realpath "${parentDir}/current-pkg")" != "${package}" ] ; then
+      if [ ! -e "${parentDir}/current-pkg" ] || [ "$(realpath "${parentDir}/current-pkg")" != "${finalPackage}" ] ; then
+        ${pkgs.nix}/bin/nix-store --add-root "${parentDir}/current-pkg" -r "${finalPackage}"
+      fi
+      if [ ! -e "${parentDir}/current-pkg-inner" ] || [ "$(realpath "${parentDir}/current-pkg-inner")" != "${package}" ] ; then
         ${pkgs.nix}/bin/nix-store --add-root "${parentDir}/current-pkg" -r "${package}"
       fi
     '';

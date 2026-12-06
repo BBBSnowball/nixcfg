@@ -115,7 +115,7 @@ in
 
   services.mysql.settings.mysqld.skip-networking = true;
 
-  services.phpfpm.pools."wordpress-${hostName}".phpOptions = ''
-    extension=${pkgs.phpExtensions.imagick}/lib/php/extensions/imagick.so
-  '' + config.services.phpfpm.ourDefaultPhpOptions;
+  services.phpfpm.pools."wordpress-${hostName}".phpOptions = {
+    extension = "${pkgs.phpExtensions.imagick}/lib/php/extensions/imagick.so";
+  } // config.services.phpfpm.ourDefaultPhpOptions;
 }
